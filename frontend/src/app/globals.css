@@ -71,6 +71,10 @@
   --warn: #8f6210;
   --ok: #4c7425;
   --radius: 7px;
+  /* The overview orb's glow when there are no thumbnails to take colours from: mist on paper */
+  --orb-a: #f3c9a6;
+  --orb-b: #d9cde6;
+  --orb-c: #c9dccf;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --elevation: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 28px 56px -28px rgb(38 32 18 / 0.38), 0 2px 8px -2px rgb(38 32 18 / 0.1);
 
@@ -107,6 +111,10 @@
   --sidebar-border: #252b29;
   --lichen: #c4d36c;
   --warn: #d9a746;
+  /* ...and light added to the night */
+  --orb-a: #e08a5c;
+  --orb-b: #5b4a86;
+  --orb-c: #2f6b5c;
   --ok: #a9c46a;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.82 0 0 0 0 0.78 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --elevation: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 28px 60px -24px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
@@ -272,7 +280,7 @@
   box-shadow: var(--elevation);
 }
 
-/* Organic stone silhouettes for the cairn chart, the category marks and the nav marker */
+/* Organic stone silhouettes for the category marks and the nav marker */
 .stone { border-radius: 46% 54% 42% 58% / 62% 58% 42% 38%; }
 .stone:nth-child(even) { border-radius: 55% 45% 52% 48% / 58% 62% 38% 42%; }
 

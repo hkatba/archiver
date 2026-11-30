@@ -60,6 +60,40 @@ function Thumb({ link, className }: { link: LinkCard; className?: string }) {
   );
 }
 
+/**
+ * The compact card the overview's orb lands on: a 16:10 picture at exactly the grid's width (the
+ * thumbnail's own shape, so nothing is cropped), then a fixed-height name and domain block, so the
+ * page knows every card's rect before it renders. `hidden` starts it invisible for the scroll story.
+ */
+export function OrbCard({ link, compact, iconSize, hidden = false }: { link: LinkCard; compact: boolean; iconSize: number; hidden?: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const off = hidden ? { opacity: 0 } : undefined;
+  return (
+    <Link href={`/links/${link.id}`} data-cursor="Open" className="group lift block rounded-lg outline-offset-4">
+      <div data-orb-frame className="frame aspect-[16/10]" style={off}>
+        {link.thumbnail && !broken ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={link.thumbnail} alt="" decoding="async" onError={() => setBroken(true)}
+            className="size-full object-cover object-left-top" />
+        ) : (
+          // Mixed in sRGB, like the tile painted for it
+          <div className="grid size-full place-items-center" style={{ background: `color-mix(in srgb, ${mineral(link.category)} 16%, var(--card))` }}>
+            <Favicon link={link} size={iconSize} />
+          </div>
+        )}
+      </div>
+      <div data-orb-text className={compact ? "h-[46px] pt-2" : "h-[54px] pt-3"} style={off}>
+        <p className={cn("truncate font-medium", compact ? "text-sm leading-5" : "text-[0.9375rem] leading-[22px]")}>
+          <span className="ink-link">{link.name || link.domain}</span>
+        </p>
+        <p className={cn("mt-0.5 truncate text-xs text-muted-foreground", compact ? "leading-4" : "leading-[18px]")}>
+          {link.domain} · {ago(link.created_at)}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
 /** A saved link as a card. `featured` is the lead card: two columns wide (and two rows on desktop). */
 export function LinkGridCard({ link, featured = false }: { link: LinkCard; featured?: boolean }) {
   const { toggleFavorite } = useLinkActions();

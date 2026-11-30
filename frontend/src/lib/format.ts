@@ -1,6 +1,6 @@
 import type { LinkStatus } from "./types";
 
-/** Each top-level category is a mineral; the color marks it everywhere (cards, filters, the cairn). */
+/** Each top-level category is a mineral; the color marks it everywhere (cards, filters, the category posters). */
 const MINERALS: Record<string, string> = {
   "AI Tools": "#3e8e72", // jade
   "Developer Tools": "#3b62b5", // lapis

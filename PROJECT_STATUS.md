@@ -50,6 +50,14 @@ again through natural-language search and the assistant.
   ledger; pinned horizontal "Recently added" strip; scroll-driven tag drift. All links: category rail, sticky
   toolbar, featured lead card, batch scroll reveals with image wipes, cursor "Open" chip. All motion sits behind
   `prefers-reduced-motion: no-preference`.
+- Preview orb (2026-11-30): the overview's 3D cairn and "Recently added" strip are replaced. The newest links
+  (up to 96) gather into a slowly turning orb of thumbnails beside the title (`components/preview-orb.tsx`, one
+  instanced draw, two texture atlases, a glow coloured from the thumbnails). A pinned scroll story scatters it into a
+  field that drifts upward and lands the first 6–12 tiles exactly on the "Recently added" cards (the camera maps the
+  card plane 1:1 to CSS pixels; the picture crossfades over its tile), then the cards scroll on; scrolling back
+  reverses it. Card and tile sizes come from `lib/orb-layout.ts` (columns, gaps, rows that fit one screen, tiles at
+  card width ÷ 2.25). The category breakdown moved to a pinned horizontal row of type-only posters ("What you have
+  collected"). Reduced motion: a still orb with the cards below; no WebGL or under 4 links: no orb.
 
 ## Pending (prioritized)
 
