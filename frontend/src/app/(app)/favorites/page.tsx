@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Favorites" };
 export default function Page() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <LinkBrowser title="Favorites" fixed={{ favorite: "true" }} />
+      <LinkBrowser title="Favorites" description="The links you starred." fixed={{ favorite: "true" }} />
     </Suspense>
   );
 }

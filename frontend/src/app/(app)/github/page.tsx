@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "GitHub repositories" };
 export default function Page() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <LinkBrowser title="GitHub repositories" description="Stars, license and activity come from the GitHub API" fixed={{ domain: "github.com" }} />
+      <LinkBrowser title="GitHub" description="Repositories you saved. Stars, license and activity come from the GitHub API." fixed={{ domain: "github.com" }} />
     </Suspense>
   );
 }

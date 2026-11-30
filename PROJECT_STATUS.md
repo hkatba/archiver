@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-11-26_
 
 The MVP (roadmap phases 1–5 plus parts of 6–7) is implemented, tested, and running locally end to end:
 URLs pasted in the web app are rendered in Chromium, archived, analyzed by a local LLM (Ollama), indexed, and found
@@ -8,7 +8,7 @@ again through natural-language search and the assistant.
 
 ## Verified
 
-- **Backend tests: 95 passing** (`cd backend && uv run pytest`): URL normalization and extraction from text,
+- **Backend tests: 96 passing** (`cd backend && uv run pytest`): URL normalization and extraction from text,
   SSRF guard (IP classes, hostnames, egress proxy), password hashing, HTML extraction on 5 fixture site types,
   block/challenge detection, GitHub parsing, AI schema coercion and evidence verification, the full pipeline
   (success, LLM path + response cache, retry → dead letter, blocked, resume-from-enrich, needs-review), the API
@@ -39,17 +39,21 @@ again through natural-language search and the assistant.
 - From phase 6: GitHub intelligence, code snippets page, availability checks (manual + periodic), AI assistant,
   smart collections, collection suggestions, duplicate merge.
 - From phase 7: JSON export/restore, Obsidian/Logseq Markdown export, Dockerfiles + compose, CI workflow, docs.
-- Design pass (2026-11-25): editorial "field survey" art direction. Instrument Serif titles paired with Instrument
-  Sans, Newsreader for reading; limestone/basalt palette with one lichen accent; paper grain; a WebGL2 contour map
-  (`components/terrain.tsx`) that bends round the cursor on sign-in and the overview masthead; spring-settling cairn
-  chart; sliding nav marker; route transitions via React `<ViewTransition>`; CSS scroll-driven reading progress and
-  link-title bar; full-screen mobile menu; reduced-motion respected everywhere.
-- Motion pass (2026-11-25): GSAP + ScrollTrigger + SplitText (`lib/gsap.ts`) and Three.js (lazy chunk). Overview: a
-  3D cairn built from the category counts (`components/cairn-3d.tsx`: spring drop-in, cursor lean, click a stone to
-  filter) held sticky beside a scroll story that lifts the stones apart and lights the category being read; count-up
-  ledger; pinned horizontal "Recently added" strip; scroll-driven tag drift. All links: category rail, sticky
-  toolbar, featured lead card, batch scroll reveals with image wipes, cursor "Open" chip. All motion sits behind
-  `prefers-reduced-motion: no-preference`.
+- Redesign "Wayfinding" (2026-11-26, branch `redesign/wayfinding`): frontend rebuilt around motion. Identity: Archivo
+  (variable width axis: signage-condensed titles, normal-width UI) with Martian Mono data plates and Newsreader for
+  reading; chalk (light) and basalt (dark) grounds; one blaze-orange accent that only means "you are here / this
+  way". Motion system in `lib/motion.ts` (eases, springs, stagger, variants) on Motion for React; GSAP and Three.js
+  removed. Home: a giant "What do you need?" field over a canvas skyline of cairns (`components/skyline.tsx`), one
+  stone per link, that drops and settles on springs, leans toward the cursor, names a stone on hover, opens it on
+  click, and lights matching stones live while you type; swipeable range on phones. Shell: top bar with a spring
+  hover plate and a sliding blaze, Ctrl K command palette, live "reading" indicator, phone dock + full-screen menu.
+  Route transitions with React `<ViewTransition>` (page rise, directional slides, card cover morphs into the link
+  page). Adapted React Bits components in `components/motion/` (VariableProximity on the sign-in wordmark, Counter as
+  rolling numbers, FlowingMenu bands on Categories and Collections, ScrollVelocity tag river, Magnet). Link page: a
+  section trail with scrollspy, sticky data panel, compact title bar. Circular theme reveal. Reduced motion is honoured
+  (`MotionConfig reducedMotion="user"` plus CSS and canvas fallbacks). Lint, types and `next build` clean.
+- Fix (2026-11-26): `/api/links` returned 500 for GitHub links whose extracted content stored JSON `null` for
+  `github` (e.g. restored from a backup); `github_summaries` now filters with `jsonb_typeof`. Regression test added.
 
 ## Pending (prioritized)
 
@@ -66,6 +70,9 @@ again through natural-language search and the assistant.
 9. Browser extension sessions UI, iOS share-sheet app (API contracts are ready).
 
 ## Known issues / limitations
+
+- The Docker `api` and `web` images predate the 2026-11-26 changes; run `docker compose up -d --build api web` to
+  pick up the redesign and the `/api/links` fix.
 
 - Links processed by the non-Docker worker in session 1 have screenshots/thumbnails on the host filesystem, not in
   the Docker volume, so the Docker API returns 404 for them. The UI now falls back to a category tile; re-reading

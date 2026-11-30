@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /*
   A live contour map: iso-lines of a slowly drifting noise field, every fifth line heavier, the way
   survey maps draw index contours. The cursor raises a small hill (lines bend round it) and carries a
-  lamp that warms the nearest lines towards lichen. WebGL2, one context, no dependencies.
+  lamp that warms the nearest lines towards the blaze. WebGL2, one context, no dependencies.
   Rests as a still frame under prefers-reduced-motion; renders nothing if WebGL2 is unavailable
   (the paper ground shows instead). Pauses offscreen and in background tabs.
 */
@@ -71,11 +71,12 @@ void main() {
   outColor = vec4(col * a, a);
 }`;
 
-function cssColor(name: string): [number, number, number] {
+/** Resolve a colour variable where the map sits (a forced-dark panel resolves differently from the page). */
+function cssColor(name: string, host: HTMLElement): [number, number, number] {
   const probe = document.createElement("span");
   probe.style.color = `var(${name})`;
   probe.style.display = "none";
-  document.body.appendChild(probe);
+  host.appendChild(probe);
   const rgb = getComputedStyle(probe).color.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
   probe.remove();
   return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
@@ -89,7 +90,11 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   return s;
 }
 
-export function Terrain({ className, strength = 1, density = 16 }: { className?: string; strength?: number; density?: number }) {
+export function Terrain({ className, strength = 1, density = 16, ink = "--foreground", lamp = "--blaze" }: {
+  className?: string; strength?: number; density?: number;
+  /** CSS variables for the line colour and the cursor lamp */
+  ink?: string; lamp?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -132,9 +137,9 @@ export function Terrain({ className, strength = 1, density = 16 }: { className?:
     const dpr = fine ? Math.min(devicePixelRatio || 1, 1.5) : 1;
 
     function setColors() {
-      const dark = document.documentElement.classList.contains("dark");
-      gl!.uniform3fv(uInk, cssColor("--foreground"));
-      gl!.uniform3fv(uLamp, cssColor("--lichen"));
+      const dark = !!host!.closest(".dark");
+      gl!.uniform3fv(uInk, cssColor(ink, host!));
+      gl!.uniform3fv(uLamp, cssColor(lamp, host!));
       gl!.uniform1f(uAlpha, (dark ? 0.2 : 0.24) * strength);
     }
     setColors();
@@ -232,7 +237,7 @@ export function Terrain({ className, strength = 1, density = 16 }: { className?:
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
-  }, [strength, density]);
+  }, [strength, density, ink, lamp]);
 
   return <div ref={ref} aria-hidden="true" className={cn("pointer-events-none size-full", className)} />;
 }

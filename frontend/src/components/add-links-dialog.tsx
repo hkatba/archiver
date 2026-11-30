@@ -1,13 +1,17 @@
 "use client";
 
-import { ClipboardPaste, FileUp, LoaderCircle } from "lucide-react";
+import { ClipboardPaste, FileUp } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
+import { BlazeLoader } from "@/components/motion/blaze-loader";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
+import { ease, spring } from "@/lib/motion";
 import type { Collection, PreviewItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useLinkActions } from "./link-views";
@@ -23,7 +27,7 @@ interface Preview {
 function itemState(i: PreviewItem): { label: string; tone: string } {
   if (!i.valid) return { label: i.error ?? "Invalid", tone: "text-destructive" };
   if (i.duplicate_of) return { label: "Already saved", tone: "text-muted-foreground" };
-  if (i.duplicate_in_batch) return { label: "Repeated in this list", tone: "text-muted-foreground" };
+  if (i.duplicate_in_batch) return { label: "Repeated", tone: "text-muted-foreground" };
   return { label: "New", tone: "text-ok" };
 }
 
@@ -40,6 +44,7 @@ export function AddLinksDialog({ open, onOpenChange, collectionId }: {
   const fileRef = useRef<HTMLInputElement>(null);
   const { data: collections } = useSWR<Collection[]>(open ? "/api/collections" : null);
   const { refresh } = useLinkActions();
+  const lines = text.split(/\s+/).filter((t) => /\S\.\S/.test(t)).length;
 
   function reset() {
     setText("");
@@ -101,6 +106,7 @@ export function AddLinksDialog({ open, onOpenChange, collectionId }: {
   }
 
   const newCount = preview?.new ?? 0;
+  const manual = (collections ?? []).filter((c) => !c.is_smart);
 
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setPreview(null); }}>
@@ -112,88 +118,95 @@ export function AddLinksDialog({ open, onOpenChange, collectionId }: {
           </DialogDescription>
         </DialogHeader>
 
-        {!preview ? (
-          <div
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) loadFile(f);
-              else {
-                const t = e.dataTransfer.getData("text/plain");
-                if (t) setText((prev) => (prev ? `${prev}\n${t}` : t));
-              }
-            }}
-            className={cn("rounded-lg transition-colors", dragging && "ring-2 ring-ring")}
-          >
-            <Textarea
-              autoFocus
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) runPreview(); }}
-              placeholder={"https://example.com\nhttps://github.com/owner/repo\nanother-tool.ai"}
-              className="min-h-52 font-[family-name:var(--font-instrument)] text-sm"
-              aria-label="URLs to add"
-            />
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-                <FileUp /> Import file
-              </Button>
-              <Button variant="outline" size="sm" onClick={pasteClipboard}>
-                <ClipboardPaste /> Paste from clipboard
-              </Button>
-              <input ref={fileRef} type="file" accept=".txt,.csv,.html,.htm,.md,text/plain,text/csv,text/html" hidden
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) loadFile(f); e.target.value = ""; }} />
-            </div>
-          </div>
-        ) : (
-          <div>
-            <p className="text-sm">
-              <strong className="font-semibold">{preview.new} new</strong>
-              <span className="text-muted-foreground">
-                {preview.duplicates > 0 && `, ${preview.duplicates} already saved or repeated`}
-                {preview.invalid > 0 && `, ${preview.invalid} not valid`}
-              </span>
-            </p>
-            <ul className="mt-3 max-h-72 overflow-y-auto rounded-md border text-sm">
-              {preview.items.map((i, idx) => {
-                const s = itemState(i);
-                return (
-                  <li key={idx} className="flex items-baseline gap-3 border-b px-3 py-1.5 last:border-b-0">
-                    <span className="min-w-0 flex-1 truncate" title={i.input}>{i.normalized_url ?? i.input}</span>
-                    <span className={cn("shrink-0 text-xs", s.tone)}>{s.label}</span>
-                  </li>
-                );
-              })}
-              {preview.items.length === 0 && <li className="px-3 py-6 text-center text-muted-foreground">No URLs found in that text.</li>}
-            </ul>
-            {collections && collections.filter((c) => !c.is_smart).length > 0 && (
-              <label className="mt-4 flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Also add to</span>
-                <select value={collection} onChange={(e) => setCollection(e.target.value)}
-                  className="h-8 rounded-md border bg-background px-2 text-sm">
-                  <option value="">No collection</option>
-                  {collections.filter((c) => !c.is_smart).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-              </label>
-            )}
-          </div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {!preview ? (
+            <motion.div key="input" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25, ease: ease.out }}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f) loadFile(f);
+                else {
+                  const t = e.dataTransfer.getData("text/plain");
+                  if (t) setText((prev) => (prev ? `${prev}\n${t}` : t));
+                }
+              }}
+              className="relative">
+              <Textarea
+                autoFocus
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) runPreview(); }}
+                placeholder={"https://example.com\nhttps://github.com/owner/repo\nanother-tool.ai"}
+                className="mono min-h-56 text-xs leading-relaxed"
+                aria-label="URLs to add"
+              />
+              <AnimatePresence>
+                {dragging && (
+                  <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={spring.ui}
+                    className="pointer-events-none absolute inset-0 grid place-items-center rounded-md border-2 border-dashed border-blaze bg-background/90">
+                    <span className="t-2">Drop to import</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}><FileUp /> Import file</Button>
+                <Button variant="outline" size="sm" onClick={pasteClipboard}><ClipboardPaste /> Paste from clipboard</Button>
+                <span className="plate ml-auto text-muted-foreground">{lines > 0 ? `${lines} found · Ctrl Enter to check` : "Ctrl Enter to check"}</span>
+                <input ref={fileRef} type="file" accept=".txt,.csv,.html,.htm,.md,text/plain,text/csv,text/html" hidden
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) loadFile(f); e.target.value = ""; }} />
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key="preview" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.25, ease: ease.out }}>
+              <dl className="grid grid-cols-3 border-y">
+                {([["New", preview.new, "text-ok"], ["Already saved", preview.duplicates, ""], ["Not valid", preview.invalid, preview.invalid ? "text-destructive" : ""]] as const).map(([label, n, tone]) => (
+                  <div key={label} className="border-r py-3 pl-3 last:border-r-0">
+                    <dt className="plate text-muted-foreground">{label}</dt>
+                    <dd className={cn("display mt-1 text-3xl", tone)}><RollingNumber value={n} /></dd>
+                  </div>
+                ))}
+              </dl>
+              <ul className="mt-3 max-h-64 overflow-y-auto rounded-md border text-sm">
+                {preview.items.map((i, idx) => {
+                  const s = itemState(i);
+                  return (
+                    <motion.li key={idx} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(idx, 20) * 0.02 }}
+                      className="flex items-baseline gap-3 border-b px-3 py-1.5 last:border-b-0">
+                      <span className="mono min-w-0 flex-1 truncate text-xs" title={i.input}>{i.normalized_url ?? i.input}</span>
+                      <span className={cn("plate shrink-0", s.tone)}>{s.label}</span>
+                    </motion.li>
+                  );
+                })}
+                {preview.items.length === 0 && <li className="px-3 py-6 text-center text-muted-foreground">No URLs found in that text.</li>}
+              </ul>
+              {manual.length > 0 && (
+                <label className="mt-4 flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">Also add to</span>
+                  <select value={collection} onChange={(e) => setCollection(e.target.value)} className="h-8 rounded-md border border-input bg-card px-2 text-sm">
+                    <option value="">No collection</option>
+                    {manual.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <DialogFooter>
           {preview ? (
             <>
               <Button variant="ghost" onClick={() => setPreview(null)}>Edit list</Button>
-              <Button onClick={submit} disabled={busy || (newCount === 0 && !collection)}>
-                {busy && <LoaderCircle className="animate-spin" />}
+              <Button variant="accent" onClick={submit} disabled={busy || (newCount === 0 && !collection)}>
+                {busy && <BlazeLoader label="Adding" />}
                 {newCount > 0 ? `Add ${newCount} link${newCount === 1 ? "" : "s"}` : "Add to collection"}
               </Button>
             </>
           ) : (
             <Button onClick={() => runPreview()} disabled={busy || !text.trim()}>
-              {busy && <LoaderCircle className="animate-spin" />} Check links
+              {busy && <BlazeLoader label="Checking" />} Check links
             </Button>
           )}
         </DialogFooter>

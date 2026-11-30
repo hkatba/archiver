@@ -7,16 +7,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary),var(--lichen)_22%)]",
+        default: "wipe bg-primary text-primary-foreground [--wipe:color-mix(in_oklab,var(--primary),var(--blaze)_30%)]",
+        accent: "wipe bg-blaze font-semibold text-[#11120f] [--wipe:color-mix(in_oklab,var(--blaze),#fff_22%)]",
         outline:
-          "border-input bg-card/50 hover:border-foreground/35 hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground",
+          "border-input bg-card hover:border-foreground/40 hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-foreground underline decoration-lichen underline-offset-4 hover:decoration-foreground",
+        link: "text-foreground underline decoration-blaze underline-offset-4 hover:decoration-foreground",
       },
       size: {
         default:

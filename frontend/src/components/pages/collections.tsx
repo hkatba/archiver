@@ -1,20 +1,25 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
 import { useAddLinks } from "@/components/app-shell";
-import { ButtonLink, Empty, PageHeader, vars } from "@/components/bits";
+import { ButtonLink, Empty, PageHeader } from "@/components/bits";
 import { LinkCollection, LinkRow, useLinkActions } from "@/components/link-views";
+import { FlowingRows } from "@/components/motion/flowing-rows";
+import { Reveal } from "@/components/motion/reveal";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { selectCls } from "@/components/pages/link-browser";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { spring } from "@/lib/motion";
 import type { Collection, Facet, LinkCard, SmartRules, Stats } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -70,12 +75,13 @@ function CreateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             <DialogTitle>New collection</DialogTitle>
             <DialogDescription>Collect links by hand, or describe what belongs and let Cairn keep it up to date.</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Collection type">
-            {[[false, "Manual", "You choose the links"], [true, "Smart", "Fills itself from rules"]].map(([v, label, hint]) => (
-              <button key={String(v)} type="button" role="radio" aria-checked={smart === v} onClick={() => setSmart(v as boolean)}
-                className={cn("press rounded-lg border p-3.5 text-left hover:border-foreground/30", smart === v && "border-foreground bg-card ring-1 ring-foreground")}>
-                <span className="block text-sm font-medium">{label as string}</span>
-                <span className="block text-xs text-muted-foreground">{hint as string}</span>
+          <div className="relative grid grid-cols-2 gap-2" role="radiogroup" aria-label="Collection type">
+            {([[false, "Manual", "You choose the links"], [true, "Smart", "Fills itself from rules"]] as const).map(([v, label, hint]) => (
+              <button key={String(v)} type="button" role="radio" aria-checked={smart === v} onClick={() => setSmart(v)}
+                className={cn("press relative rounded-lg border p-3.5 text-left hover:border-foreground/40", smart === v && "border-foreground")}>
+                {smart === v && <motion.span layoutId="kind-blaze" className="blaze absolute top-3.5 right-3.5 h-4 w-1" transition={spring.ui} />}
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-xs text-muted-foreground">{hint}</span>
               </button>
             ))}
           </div>
@@ -87,37 +93,41 @@ function CreateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             <Label htmlFor="c-desc">Description</Label>
             <Input id="c-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional" />
           </div>
-          {smart && (
-            <fieldset className="grid gap-3 rounded-lg border p-4">
-              <legend className="px-1 text-sm font-medium">Include links that match</legend>
-              <div className="grid gap-1.5">
-                <Label htmlFor="r-q">Description of the topic</Label>
-                <Input id="r-q" value={rules.query ?? ""} onChange={(e) => setRules({ ...rules, query: e.target.value })}
-                  placeholder="tools that generate images" />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-1.5">
-                  <Label htmlFor="r-cat">Category</Label>
-                  <select id="r-cat" value={rules.category ?? ""} onChange={(e) => setRules({ ...rules, category: e.target.value })}
-                    className="h-9 rounded-md border border-input bg-card/60 px-2.5 text-sm">
-                    <option value="">Any</option>
-                    {categories?.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
-                  </select>
+          <AnimatePresence initial={false}>
+            {smart && (
+              <motion.fieldset initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                transition={spring.soft} className="overflow-hidden">
+                <div className="grid gap-3 rounded-lg border p-4">
+                  <legend className="plate text-muted-foreground">Include links that match</legend>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="r-q">Description of the topic</Label>
+                    <Input id="r-q" value={rules.query ?? ""} onChange={(e) => setRules({ ...rules, query: e.target.value })}
+                      placeholder="tools that generate images" />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="r-cat">Category</Label>
+                      <select id="r-cat" value={rules.category ?? ""} onChange={(e) => setRules({ ...rules, category: e.target.value })} className={selectCls}>
+                        <option value="">Any</option>
+                        {categories?.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="r-tags">Tags</Label>
+                      <Input id="r-tags" value={(rules.tags ?? []).join(", ")} placeholder="ai, video"
+                        onChange={(e) => setRules({ ...rules, tags: e.target.value.split(",").map((t) => t.trim().toLowerCase()) })} />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <label className="flex items-center gap-2"><input type="checkbox" className="accent-[var(--blaze)]" checked={!!rules.free_plan}
+                      onChange={(e) => setRules({ ...rules, free_plan: e.target.checked })} /> Has a free plan</label>
+                    <label className="flex items-center gap-2"><input type="checkbox" className="accent-[var(--blaze)]" checked={!!rules.open_source}
+                      onChange={(e) => setRules({ ...rules, open_source: e.target.checked })} /> Open source</label>
+                  </div>
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="r-tags">Tags</Label>
-                  <Input id="r-tags" value={(rules.tags ?? []).join(", ")} placeholder="ai, video"
-                    onChange={(e) => setRules({ ...rules, tags: e.target.value.split(",").map((t) => t.trim().toLowerCase()) })} />
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-4 text-sm">
-                <label className="flex items-center gap-2"><input type="checkbox" checked={!!rules.free_plan}
-                  onChange={(e) => setRules({ ...rules, free_plan: e.target.checked })} /> Has a free plan</label>
-                <label className="flex items-center gap-2"><input type="checkbox" checked={!!rules.open_source}
-                  onChange={(e) => setRules({ ...rules, open_source: e.target.checked })} /> Open source</label>
-              </div>
-            </fieldset>
-          )}
+              </motion.fieldset>
+            )}
+          </AnimatePresence>
           <DialogFooter>
             <Button type="submit" disabled={!name.trim()}>Create collection</Button>
           </DialogFooter>
@@ -143,39 +153,44 @@ export function CollectionsPage() {
 
   return (
     <>
-      <PageHeader title="Collections" description="Group links by project or topic."
+      <PageHeader title="Collections" description="Group links by project or topic. Smart ones keep themselves up to date."
+        count={data ? `${data.length} ${data.length === 1 ? "collection" : "collections"}` : undefined}
         actions={<Button onClick={() => setCreating(true)}><Plus /> New collection</Button>} />
       {!data ? <PageSkeleton /> : data.length === 0 && suggestions.length === 0 ? (
         <Empty title="No collections yet" action={<Button onClick={() => setCreating(true)}>Create a collection</Button>}>
           A smart collection fills itself, for example every AI tool with a free plan.
         </Empty>
       ) : (
-        <ul className="border-b">
-          {data.map((c, i) => (
-            <li key={c.id} className="enter border-t" style={vars({ "--i": i })}>
-              <Link href={`/collections/${c.id}`}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-8 gap-y-1 py-6 transition-colors duration-200 hover:bg-card/60 sm:px-3">
-                <span className="display text-[clamp(1.7rem,1.4rem+1vw,2.4rem)]"><span className="ink-link">{c.name}</span></span>
-                <span className="display row-span-2 text-[clamp(1.7rem,1.4rem+1vw,2.4rem)] tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
-                  {c.link_count}<span className="sr-only"> link{c.link_count === 1 ? "" : "s"}</span>
-                </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">
-                  {c.is_smart && <span className="mr-2 font-medium text-foreground">Smart</span>}
-                  {c.description || (c.rules ? describeRules(c.rules) : "Links you added by hand")}
-                </span>
-              </Link>
-            </li>
-          ))}
-          {suggestions.map((s) => (
-            <li key={s.name} className="enter flex flex-wrap items-center justify-between gap-4 border-t py-6 sm:px-3">
-              <span className="min-w-0">
-                <span className="display block text-[clamp(1.7rem,1.4rem+1vw,2.4rem)] text-muted-foreground">{s.name}</span>
-                <span className="mt-1 block text-sm text-muted-foreground">Suggested: {s.count} links share this type.</span>
-              </span>
-              <Button size="sm" variant="outline" onClick={() => accept(s.name!, s.rules!)}>Create smart collection</Button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Reveal now>
+            <FlowingRows rows={data.map((c) => {
+              const about = c.description || (c.rules ? describeRules(c.rules) : "Links you added by hand");
+              return {
+                id: c.id, href: `/collections/${c.id}`,
+                title: <>{c.name}{c.is_smart && <span className="plate ml-3 align-middle text-blaze-ink">Smart</span>}</>,
+                aside: <span className="display text-[clamp(2rem,1.3rem+3vw,4.25rem)] text-muted-foreground"><RollingNumber value={c.link_count} /></span>,
+                band: [c.name, `${c.link_count} link${c.link_count === 1 ? "" : "s"}`, about],
+                below: <p className="-mt-3 line-clamp-1 text-sm text-muted-foreground">{about}</p>,
+              };
+            })} />
+          </Reveal>
+          {suggestions.length > 0 && (
+            <section aria-labelledby="sugg-h" className="mt-16">
+              <h2 id="sugg-h" className="plate mb-4 text-muted-foreground">Suggested smart collections</h2>
+              <ul className="border-b">
+                {suggestions.map((s, i) => (
+                  <Reveal key={s.name} i={i} className="flex flex-wrap items-center justify-between gap-4 border-t py-5">
+                    <span className="min-w-0">
+                      <span className="t-2 block text-muted-foreground">{s.name}</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{s.count} links share this type.</span>
+                    </span>
+                    <Button size="sm" variant="outline" onClick={() => accept(s.name!, s.rules!)}><Plus /> Create it</Button>
+                  </Reveal>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
       <CreateDialog open={creating} onOpenChange={setCreating} />
     </>
@@ -205,8 +220,10 @@ export function CollectionDetailPage() {
 
   return (
     <>
+      <ButtonLink href="/collections" variant="ghost" size="sm" className="-ml-3 mb-6 text-muted-foreground">← Collections</ButtonLink>
       <PageHeader title={c.name}
-        description={`${data.total} link${data.total === 1 ? "" : "s"}. ${c.description ?? (c.rules ? `${describeRules(c.rules)}, updated automatically.` : "")}`}
+        count={<><RollingNumber value={data.total} /> {data.total === 1 ? "link" : "links"}</>}
+        description={c.description ?? (c.rules ? `${describeRules(c.rules)}, updated automatically.` : "Links you added by hand.")}
         actions={<>
           {!c.is_smart && <Button variant="outline" onClick={openAdd}><Plus /> Add links</Button>}
           <Button variant="ghost" onClick={remove}><Trash2 /> Delete</Button>
@@ -220,9 +237,13 @@ export function CollectionDetailPage() {
         <LinkCollection links={data.items} view="grid" />
       ) : (
         <div className="border-y">
-          {data.items.map((l, i) => (
-            <LinkRow key={l.id} link={l} index={i} extra={<Button size="sm" variant="ghost" onClick={() => takeOut(l.id)}>Remove</Button>} />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {data.items.map((l, i) => (
+              <motion.div key={l.id} layout="position" exit={{ opacity: 0, x: -24, transition: { duration: 0.2 } }} transition={spring.ui}>
+                <LinkRow link={l} index={i} extra={<Button size="sm" variant="ghost" onClick={() => takeOut(l.id)}>Remove</Button>} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </>

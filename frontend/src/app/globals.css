@@ -7,10 +7,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-instrument);
-  --font-serif: var(--font-newsreader);
-  --font-display: var(--font-instrument-serif);
-  --font-heading: var(--font-instrument-serif);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-heading: var(--font-archivo), system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -27,89 +28,82 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-lichen: var(--lichen);
+  --color-blaze: var(--blaze);
+  --color-blaze-ink: var(--blaze-ink);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 7px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
   --radius-xl: 10px;
   --radius-2xl: 14px;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 }
 
 /*
-  Art direction: a field survey of the web. Limestone paper and basalt, ink type, one lichen accent
-  (the cap stone of the logo) kept for state: the active place, focus, progress, the cursor's lamp.
+  Art direction: wayfinding. Cairn is how you find your way back to what you saved, so the interface
+  borrows from trails: chalk and basalt grounds, signage-condensed type, data plates in mono, and one
+  painted mark, the blaze (the orange stripe hikers follow). The blaze only ever means "you are here"
+  or "this is the way": the current page, focus, the primary action, progress, a search match.
   Category colours are minerals and only ever encode data.
 */
 :root {
-  --background: #ece9e1;
-  --foreground: #161a19;
-  --card: #f5f3ee;
-  --card-foreground: #161a19;
-  --popover: #fbfaf7;
-  --popover-foreground: #161a19;
-  --primary: #161a19;
-  --primary-foreground: #f5f3ee;
-  --secondary: #e2ded4;
-  --secondary-foreground: #161a19;
-  --muted: #e3dfd6;
-  --muted-foreground: #5d605a;
-  --accent: #e2ded4;
-  --accent-foreground: #161a19;
-  --destructive: #a33c29;
-  --border: #d5d0c3;
-  --input: #c6c0b2;
-  --ring: #557a22;
-  --sidebar: #ece9e1;
-  --sidebar-border: #d5d0c3;
-  --lichen: #557a22;
-  --warn: #8f6210;
-  --ok: #4c7425;
-  --radius: 7px;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --elevation: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 28px 56px -28px rgb(38 32 18 / 0.38), 0 2px 8px -2px rgb(38 32 18 / 0.1);
-
-  /* Motion system: one language everywhere */
-  --dur-press: 140ms;
-  --dur-hover: 220ms;
-  --dur-enter: 460ms;
-  --dur-reveal: 760ms;
-  --stagger: 42ms;
-  --ease-spring: linear(0, 0.12 4%, 0.44 10%, 0.8 18%, 1.01 26%, 1.055 32%, 1.04 40%, 1.005 52%, 0.993 64%, 1);
+  --background: #f0eee7;
+  --foreground: #11120f;
+  --card: #f8f7f2;
+  --card-foreground: #11120f;
+  --popover: #fcfbf8;
+  --popover-foreground: #11120f;
+  --primary: #11120f;
+  --primary-foreground: #f8f7f2;
+  --secondary: #e4e1d7;
+  --secondary-foreground: #11120f;
+  --muted: #e6e3da;
+  --muted-foreground: #5d5e56;
+  --accent: #e4e1d7;
+  --accent-foreground: #11120f;
+  --destructive: #b3261e;
+  --border: #d8d4c8;
+  --input: #c7c2b4;
+  --ring: #f04400;
+  --blaze: #f04400;
+  --blaze-ink: #bd3900;
+  --warn: #8a5a00;
+  --ok: #3d7728;
+  --radius: 6px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.38 0 0 0 0 0.32 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 24px 48px -28px rgb(40 30 10 / 0.45), 0 2px 6px -2px rgb(40 30 10 / 0.12);
+  --wdth: 100;
   color-scheme: light;
 }
 
 .dark {
-  --background: #0f1211;
-  --foreground: #e9e7e0;
-  --card: #151918;
-  --card-foreground: #e9e7e0;
-  --popover: #1b201e;
-  --popover-foreground: #e9e7e0;
-  --primary: #e9e7e0;
-  --primary-foreground: #0f1211;
-  --secondary: #1e2422;
-  --secondary-foreground: #e9e7e0;
-  --muted: #1a1f1d;
-  --muted-foreground: #9b9d95;
-  --accent: #1e2422;
-  --accent-foreground: #e9e7e0;
-  --destructive: #e48a72;
-  --border: #252b29;
-  --input: #333a37;
-  --ring: #c4d36c;
-  --sidebar: #0f1211;
-  --sidebar-border: #252b29;
-  --lichen: #c4d36c;
-  --warn: #d9a746;
-  --ok: #a9c46a;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.82 0 0 0 0 0.78 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --elevation: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 28px 60px -24px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+  --background: #0c0d0b;
+  --foreground: #ecebe4;
+  --card: #141512;
+  --card-foreground: #ecebe4;
+  --popover: #1a1b17;
+  --popover-foreground: #ecebe4;
+  --primary: #ecebe4;
+  --primary-foreground: #0c0d0b;
+  --secondary: #1e1f1b;
+  --secondary-foreground: #ecebe4;
+  --muted: #1b1c18;
+  --muted-foreground: #9c9c92;
+  --accent: #1f201c;
+  --accent-foreground: #ecebe4;
+  --destructive: #ff8a75;
+  --border: #272822;
+  --input: #383931;
+  --ring: #ff5c1f;
+  --blaze: #ff5c1f;
+  --blaze-ink: #ff8552;
+  --warn: #e3ac45;
+  --ok: #94c76c;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.84 0 0 0 0 0.8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 28px 56px -24px rgb(0 0 0 / 0.75), 0 2px 8px -2px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -121,21 +115,19 @@
     @apply font-sans;
     scrollbar-color: var(--input) transparent;
     -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
     font-size: 0.9375rem;
     line-height: 1.55;
+    font-variation-settings: "wdth" var(--wdth);
     text-rendering: optimizeLegibility;
-  }
-  /* Paper tooth: a tiled noise image, painted once, scrolls with the page (no fixed blend layer) */
-  body, .paper {
     background-image: var(--grain);
-    background-size: 220px 220px;
+    background-size: 240px 240px;
   }
   ::selection {
-    background: color-mix(in oklab, var(--lichen) 32%, transparent);
+    background: color-mix(in oklab, var(--blaze) 30%, transparent);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -148,62 +140,93 @@
     text-wrap: pretty;
   }
   kbd {
-    font-family: var(--font-instrument), system-ui, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.02em;
+    font-family: var(--font-martian), ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0;
   }
   select {
     background-color: var(--card);
   }
-  code, pre, .font-mono {
-    font-family: ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", Menlo, Consolas, monospace;
+  code, pre {
+    font-family: var(--font-martian), ui-monospace, monospace;
   }
 }
 
-/* Component classes live in the components layer so utilities can still refine them */
 @layer components {
-/* ---------- Typography ---------- */
+/* ---------- Type ---------- */
 
-/* Display: Instrument Serif, the sibling of the UI face. Carries every title and every big numeral. */
+/* Signage: condensed, heavy, tight. Every title and every big numeral. */
+.t-hero, .t-1, .t-2, .t-3, .display {
+  --wdth: 68;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" var(--wdth);
+  font-feature-settings: "lnum", "tnum" 0;
+}
+.t-hero {
+  font-size: clamp(3rem, 1rem + 7.4vw, 9.5rem);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+.t-1 {
+  font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5.4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.t-2 {
+  --wdth: 76;
+  font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.15rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.t-3 {
+  --wdth: 86;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
 .display {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.012em;
-  line-height: 0.98;
-  font-feature-settings: "lnum";
-}
-.display em, .display i {
-  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
 }
 
-.title-xl {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.75rem, 1.6rem + 3.6vw, 5.25rem);
-  line-height: 0.94;
-  letter-spacing: -0.018em;
+/* Data plates: mono, small, upper case. Only for real data and labels on data. */
+.plate {
+  font-family: var(--font-martian), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
-.title-md {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(1.55rem, 1.3rem + 0.7vw, 2rem);
-  line-height: 1.05;
-  letter-spacing: -0.008em;
-}
-
-/* Small labels are sentence case in the UI face, never wide-tracked capitals */
-.label {
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
+.mono {
+  font-family: var(--font-martian), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Links and underlines ---------- */
+/* ---------- Marks ---------- */
+
+/* The blaze: a painted trail mark. Used for "you are here" and "this way". */
+.blaze {
+  display: inline-block;
+  width: 4px;
+  height: 0.9em;
+  border-radius: 1px;
+  background: var(--blaze);
+}
+
+/* Organic stone silhouettes: category marks and the logo */
+.stone { border-radius: 46% 54% 42% 58% / 62% 58% 42% 38%; }
 
 /* An underline that draws from the left on hover and focus */
 .ink-link {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size var(--dur-hover) var(--ease-out), color var(--dur-hover) ease;
-  text-decoration: none;
+  transition: background-size 260ms var(--ease-out), color 200ms ease;
 }
 .ink-link:focus-visible,
 .group:focus-visible .ink-link {
@@ -216,121 +239,111 @@
   }
 }
 
-/* ---------- Entrances (on load, never on scroll) ---------- */
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-}
-@keyframes line-up {
-  from { transform: translateY(105%); }
-}
-@keyframes fade {
-  from { opacity: 0; }
-}
-@keyframes settle {
-  from { opacity: 0; transform: translateY(-34px) rotate(var(--tilt, 0deg)); }
-  35% { opacity: 1; }
-}
-@keyframes draw-x {
-  from { transform: scaleX(0); }
-}
-
-/* Masked headline: the line rises out of its own baseline */
-.mask-line {
-  display: block;
-  overflow: clip;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.mask-line > span {
-  display: inline-block;
-  animation: line-up var(--dur-reveal) var(--ease-out) both;
-  animation-delay: var(--d, 0ms);
-}
-
-.enter {
-  animation: rise var(--dur-enter) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--d, 0ms));
-}
-.enter-fade {
-  animation: fade var(--dur-enter) ease both;
-  animation-delay: var(--d, 0ms);
-}
-
-/* Hairline rules draw in once, from the left */
-.rule {
-  height: 1px;
-  background: var(--border);
-  transform-origin: left center;
-  animation: draw-x 900ms var(--ease-out) both;
-  animation-delay: var(--d, 120ms);
-}
-
-/* ---------- Surfaces ---------- */
-
-.elevated {
-  box-shadow: var(--elevation);
-}
-
-/* Organic stone silhouettes for the cairn chart, the category marks and the nav marker */
-.stone { border-radius: 46% 54% 42% 58% / 62% 58% 42% 38%; }
-.stone:nth-child(even) { border-radius: 55% 45% 52% 48% / 58% 62% 38% 42%; }
-
-/* A picture inside a frame: the frame holds still, the picture leans in */
-.frame {
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--muted);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent);
-  transition: box-shadow var(--dur-hover) var(--ease-out);
-}
-.frame > img {
-  transition: transform 700ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .frame {
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent), 0 18px 30px -22px rgb(30 26 16 / 0.45);
-  }
-  .group:hover .frame > img {
-    transform: scale(1.03);
-  }
-  /* `translate`, not `transform`, so it composes with entrance keyframes */
-  .lift {
-    transition: translate var(--dur-hover) var(--ease-out);
-  }
-  .lift:hover {
-    translate: 0 -2px;
-  }
-}
-
 /* Pressable things answer the press */
 .press {
-  transition: scale var(--dur-press) var(--ease-out), background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+  transition: scale 140ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 .press:active {
   scale: 0.96;
+}
+
+/* A frame holds a picture still while the picture leans in */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.frame > img {
+  transition: transform 900ms var(--ease-out), translate 900ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .frame > img {
+    transform: scale(1.045);
+    translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -8px);
+  }
+}
+
+/* Generated cover for links without a screenshot: mineral ground, contour rings, a big initial */
+.contours {
+  background-image:
+    repeating-radial-gradient(circle at var(--cx, 30%) var(--cy, 70%), transparent 0 14px, color-mix(in oklab, var(--foreground) 14%, transparent) 14px 15.5px);
+}
+
+/* Fill that wipes in from the left on hover (primary buttons, list rows) */
+.wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wipe, var(--blaze));
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 420ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wipe:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+/* Marquee used inside hover bands */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee var(--marquee-dur, 18s) linear infinite;
+}
+
+/* Trail loader: blazes painted one after another */
+@keyframes blaze-step {
+  0%, 15% { transform: scaleY(0.25); opacity: 0.25; }
+  35%, 60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0.25); opacity: 0.25; }
+}
+.blaze-step {
+  animation: blaze-step 1.2s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--i, 0) * 160ms);
+}
+
+/* Skeleton shimmer: a sheen that walks across, slower than a pulse */
+@keyframes sheen {
+  to { background-position: -200% 0; }
+}
+.sheen {
+  background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted), var(--foreground) 6%) 50%, var(--muted) 70%) 0 0 / 200% 100%;
+  animation: sheen 1.6s linear infinite;
 }
 
 /* ---------- Reader ---------- */
 
 .reader {
   font-family: var(--font-newsreader), Georgia, serif;
-  font-size: 1.125rem;
+  font-size: 1.15rem;
   line-height: 1.7;
   max-width: 66ch;
   font-optical-sizing: auto;
 }
 .reader h1, .reader h2, .reader h3, .reader h4 {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
+  --wdth: 76;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: "wdth" var(--wdth);
+  font-weight: 750;
   line-height: 1.1;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.015em;
   margin: 1.7em 0 0.45em;
 }
-.reader h1 { font-size: 2rem; }
-.reader h2 { font-size: 1.65rem; }
-.reader h3 { font-size: 1.3rem; }
-.reader h4 { font-size: 1.1rem; }
+.reader h1 { font-size: 1.9rem; }
+.reader h2 { font-size: 1.55rem; }
+.reader h3 { font-size: 1.25rem; }
+.reader h4 { font-size: 1.05rem; }
 .reader p, .reader ul, .reader ol, .reader pre, .reader table, .reader blockquote { margin: 0 0 1em; }
 .reader ul { list-style: disc; padding-left: 1.4em; }
 .reader ol { list-style: decimal; padding-left: 1.4em; }
@@ -338,56 +351,92 @@
 .reader a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--lichen) 70%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--blaze) 70%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: text-decoration-color var(--dur-hover) ease;
+  transition: text-decoration-color 200ms ease;
 }
 .reader a:hover { text-decoration-color: currentColor; }
-.reader blockquote { border-left: 1px solid var(--foreground); padding-left: 1em; font-style: italic; color: var(--muted-foreground); }
-.reader code { font-size: 0.84em; background: var(--muted); padding: 0.1em 0.3em; border-radius: 3px; }
-.reader pre { background: var(--card); box-shadow: 0 0 0 1px var(--border); padding: 0.9em 1em; border-radius: 5px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; }
+.reader blockquote { border-left: 3px solid var(--blaze); padding-left: 1em; font-style: italic; color: var(--muted-foreground); }
+.reader code { font-size: 0.8em; background: var(--muted); padding: 0.1em 0.3em; border-radius: 3px; }
+.reader pre { background: var(--card); box-shadow: 0 0 0 1px var(--border); padding: 0.9em 1em; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; line-height: 1.6; }
 .reader pre code { background: none; padding: 0; }
 .reader hr { border: 0; height: 1px; background: var(--border); margin: 2em 0; }
-.reader-compact { font-family: var(--font-instrument), system-ui, sans-serif; font-size: 0.875rem; line-height: 1.6; }
-.reader-compact p, .reader-compact ul, .reader-compact ol { margin-bottom: 0.6em; }
 .reader table { border-collapse: collapse; font-size: 0.92rem; display: block; overflow-x: auto; }
 .reader th, .reader td { border: 1px solid var(--border); padding: 0.35em 0.6em; text-align: left; }
-}
-
-/* ---------- Scroll-linked (native, compositor-driven, opt-in) ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    /* Reader: a hairline of lichen measures how far you have read */
-    .read-progress {
-      animation: draw-x linear both;
-      animation-timeline: scroll(root);
-    }
-
-    /* Link detail: once the big title leaves, a slim bar carries it */
-    .title-scope { timeline-scope: --title; }
-    .title-track { view-timeline: --title block; }
-    .title-bar {
-      display: flex;
-      animation: title-bar linear both;
-      animation-timeline: --title;
-      animation-range: exit 40% exit 100%;
-    }
-    @keyframes title-bar {
-      from { opacity: 0; transform: translateY(-8px); visibility: hidden; }
-      to { opacity: 1; transform: none; visibility: visible; }
-    }
-  }
+.reader-compact { font-family: var(--font-archivo), system-ui, sans-serif; font-size: 0.875rem; line-height: 1.6; }
+.reader-compact p, .reader-compact ul, .reader-compact ol { margin-bottom: 0.6em; }
 }
 
 /* ---------- Route transitions (React <ViewTransition>) ---------- */
 
-::view-transition-old(.page-exit) {
-  animation: 140ms var(--ease-out) both fade reverse;
+/* Clicks pass through to the live page while a transition runs */
+::view-transition {
+  pointer-events: none;
 }
-::view-transition-new(.page-enter) {
-  animation: 420ms var(--ease-out) 60ms both rise;
+
+/* The top bar is the fixed reference: it never slides with the content */
+::view-transition-group(site-header),
+::view-transition-group(site-dock) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-dock) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-dock) {
+  animation: none;
+}
+
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-rise { from { transform: translateY(18px); } }
+@keyframes vt-slide { from { translate: var(--slide, 0); } }
+
+/* Sideways moves (top-level nav): old page leaves fast, new one rises in */
+::view-transition-old(.page) {
+  animation: 140ms var(--ease-in) both reverse vt-fade;
+}
+::view-transition-new(.page) {
+  animation: 260ms var(--ease-out) 90ms both vt-fade, 520ms var(--ease-out) both vt-rise;
+}
+
+/* Deeper (list → item) and back out: slide in the direction of travel */
+::view-transition-old(.nav-forward) {
+  --slide: -48px;
+  animation: 150ms var(--ease-in) both reverse vt-fade, 420ms var(--ease-in-out) both reverse vt-slide;
+}
+::view-transition-new(.nav-forward) {
+  --slide: 64px;
+  animation: 240ms var(--ease-out) 120ms both vt-fade, 480ms var(--ease-out) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide: 48px;
+  animation: 150ms var(--ease-in) both reverse vt-fade, 420ms var(--ease-in-out) both reverse vt-slide;
+}
+::view-transition-new(.nav-back) {
+  --slide: -64px;
+  animation: 240ms var(--ease-out) 120ms both vt-fade, 480ms var(--ease-out) both vt-slide;
+}
+
+/* A cover morphs from its card into the link page */
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+@keyframes vt-via-blur {
+  35% { filter: blur(2px); }
+}
+
+/* Theme switch: the new theme opens as a circle from the switch */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
