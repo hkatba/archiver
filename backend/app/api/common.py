@@ -12,9 +12,10 @@ def github_summaries(db: Session, links: list[Link]) -> dict[uuid.UUID, dict]:
     ids = [link.id for link in links if link.domain == "github.com"]
     if not ids:
         return {}
+    # jsonb_typeof, not IS NOT NULL: a Python None is stored as JSON null, which IS NOT NULL lets through
     rows = db.execute(text(
         "SELECT DISTINCT ON (link_id) link_id, github FROM extracted_contents "
-        "WHERE link_id = ANY(:ids) AND github IS NOT NULL ORDER BY link_id, created_at DESC"), {"ids": ids}).all()
+        "WHERE link_id = ANY(:ids) AND jsonb_typeof(github) = 'object' ORDER BY link_id, created_at DESC"), {"ids": ids}).all()
     keep = ("full_name", "stars", "forks", "language", "license", "archived", "pushed_at", "latest_release")
     return {r.link_id: {k: r.github.get(k) for k in keep} for r in rows}
 

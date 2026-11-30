@@ -207,3 +207,13 @@ async def test_export_and_import_roundtrip(client, monkeypatch):
     assert any(other.get(f"/api/links/{i['id']}").json()["notes"] == "keep me" for i in items)
     assert other.get("/api/collections").json()[0]["link_count"] == 2
     assert other.post("/api/import", json=backup).json() == {"restored": 0, "skipped": 2}
+
+
+def test_import_github_link_without_github_data_lists():
+    # A restored GitHub link whose backup has no GitHub stats stores JSON null; listing must not crash on it
+    c = make_client("gh-null@example.com")
+    backup = {"format": "cairn-export", "version": 1, "links": [
+        {"url": "https://github.com/owner/repo", "name": "repo", "content": {"method": "http", "markdown": "# repo"}}]}
+    assert c.post("/api/import", json=backup).json() == {"restored": 1, "skipped": 0}
+    r = c.get("/api/links")
+    assert r.status_code == 200 and r.json()["items"][0]["github"] is None
