@@ -26,6 +26,8 @@ Then ask for what you need in plain language: "a tool to turn text into videos".
 - Collections (manual and smart/rule-based, auto-updating), categories, tags, favorites, code snippets,
   GitHub repos, related links, duplicate detection and merge, personal notes, user edits that override AI values.
 - Offline reader for archived content, Markdown download, JSON backup + restore, Obsidian/Logseq Markdown export.
+- The overview gathers recent links into a rotating orb. Scroll to see the previews settle into a grid.
+  With reduced motion enabled, the orb stays still. The grid also works without WebGL.
 - Accounts, API tokens (for the browser extension, scripts and the future iOS app), per-user data isolation,
   SSRF protection that also covers the browser, rate limits. Light and dark themes.
 
@@ -86,7 +88,7 @@ Semantic search embeddings always run locally (`fastembed`, `BAAI/bge-small-en-v
 ## Tests
 
 ```bash
-cd backend && uv run pytest            # 95 tests: unit, API, pipeline, security, real-Chromium integration
+cd backend && uv run pytest            # Unit, API, pipeline, security and Chromium integration tests
 cd frontend && npx eslint src && npm run build   # build includes the TypeScript check
 ```
 

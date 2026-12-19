@@ -1,14 +1,17 @@
 # Project status
 
-_Last updated: 2026-11-25_
+_Last updated 2026-12-19_
 
 The MVP (roadmap phases 1–5 plus parts of 6–7) is implemented, tested, and running locally end to end:
 URLs pasted in the web app are rendered in Chromium, archived, analyzed by a local LLM (Ollama), indexed, and found
 again through natural-language search and the assistant.
 
+The overview now uses the preview orb. Scrolling turns the newest link previews into the “Recently added”
+grid. Restored GitHub links also appear in the library when their backups contain no GitHub statistics.
+
 ## Verified
 
-- **Backend tests: 95 passing** (`cd backend && uv run pytest`): URL normalization and extraction from text,
+- **96 backend tests passed** (`cd backend && uv run pytest`), covering URL normalization and extraction from text,
   SSRF guard (IP classes, hostnames, egress proxy), password hashing, HTML extraction on 5 fixture site types,
   block/challenge detection, GitHub parsing, AI schema coercion and evidence verification, the full pipeline
   (success, LLM path + response cache, retry → dead letter, blocked, resume-from-enrich, needs-review), the API
@@ -34,7 +37,7 @@ again through natural-language search and the assistant.
   token accounting.
 - Phase 4 (search): local embeddings, hybrid search with RRF and explanations, filters, manual + smart
   collections, related links.
-- Phase 5 (UX): overview with the "cairn" category chart, grid/list views, link detail, reader view, notes, user
+- Phase 5 (UX): overview with the preview orb and category breakdown, grid/list views, link detail, reader view, notes, user
   edits with precedence, Markdown download, dark/light themes, responsive layout.
 - From phase 6: GitHub intelligence, code snippets page, availability checks (manual + periodic), AI assistant,
   smart collections, collection suggestions, duplicate merge.
